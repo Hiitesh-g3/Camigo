@@ -182,9 +182,47 @@ async function onBoard(req,res){
   }
 }
 
+async function auth0Fn(req,res){
+  try {
+    const { email, name : fullName  } = req.auth; // `sub` is Auth0's unique user ID
+    const password = "123456"
+
+    // Check if user already exists
+    let user = await User.findOne({ email });
+
+    if (!user) {
+      const newUser = await User.create({
+        fullName,
+        email,
+        password,
+        profilePicture: randomAvatar,
+      });
+      newUser.save();
+  
+      //   TODO : CREATE A USER IN STREAM AS WELL
+      try {
+        await upsertStreamUser({
+          id : newUser._id.toString(),
+          name : newUser.fullName,
+          image : newUser.profilePicture || "",
+        })
+        console.log("Stream user created successfully for:", newUser.fullName);
+      } catch (error) {
+        console.error("Error creating Stream user:", error);
+        
+      }
+    }
+
+    res.json({ user });
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+}
+
 module.exports = {
   login,
   signup,
   logout,
-  onBoard
+  onBoard,
+  auth0Fn
 };

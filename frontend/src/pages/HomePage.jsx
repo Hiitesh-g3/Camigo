@@ -6,8 +6,13 @@ import { CheckCircleIcon, MapPinIcon, UserPlusIcon, UsersIcon } from 'lucide-rea
 import FriendCard, { getLanguageFlag } from '../components/FriendCard';
 import NoFriendsFound from '../components/NoFriendsFound';
 import { Link } from 'react-router';
+import { useAuth0 } from '@auth0/auth0-react';
 
 const HomePage = () => {
+
+  const {user} = useAuth0();
+
+  console.log(user);
 
   const queryClient = useQueryClient();
   const [outgoingRequestIds , setOutgoingRequestIds] = useState(new Set());

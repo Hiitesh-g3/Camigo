@@ -8,8 +8,19 @@ const userRoutes = require("./routes/user.route");
 const chatRoutes = require("./routes/chat.route");
 const cors = require("cors");
 const path = require("path");
+const checkJwt = require("../middleware/auth.middleware");
+// const { auth } = require('express-openid-connect');
 
 dotenv.config();
+
+// const config = {
+//   authRequired: false,
+//   auth0Logout: true,
+//   secret: process.env.SECRET,
+//   baseURL: process.env.BASEURL,
+//   clientID: process.env.CLIENTID,
+//   issuerBaseURL: process.env.ISSUER
+// };
 
 const app = express();
 const PORT = process.env.PORT;
@@ -23,6 +34,8 @@ app.use(cors({
   credentials: true,
 }));
 
+// app.use(auth(config));
+
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/chats", chatRoutes);
@@ -30,6 +43,12 @@ app.use("/api/chats", chatRoutes);
 app.get("/me" , protectRoute, (req, res) => {
   res.status(200).json({ success: "true", user: req.user });
 })
+app.get("/me-auth0", checkJwt, (req, res) => {
+  res.status(200).json({
+    from: "auth0",
+    user: req.user, // decoded JWT payload
+  });
+});
 
 if(process.env.NODE_ENV === "production"){
   app.use(express.static(path.join(rootDir , "../frontend/dist")));

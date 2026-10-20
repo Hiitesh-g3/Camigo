@@ -17,6 +17,7 @@ import Layout from "./components/Layout";
 import { useThemeStore } from "./store/useThemeStore";
 import FriendsPage from "./pages/FriendsPage";
 
+
 const App = () => {
   const { theme } = useThemeStore();
   const { isLoading, authUser } = useAuthUser();

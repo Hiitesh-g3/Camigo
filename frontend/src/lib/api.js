@@ -1,66 +1,96 @@
+import { useAuth0 } from "@auth0/auth0-react";
 import { axiosInstance } from "../lib/axios";
 
-export const signUp = async(signupData) => {
-    const response = await axiosInstance.post("/auth/signup", signupData);
-      return response.data;
-}
 
-export const login = async(loginData) => {
-  const response = await axiosInstance.post("/auth/login", loginData);
-    return response.data;
-}
 
-export const logout = async() => {
-  const response = await axiosInstance.post("/auth/logout");
-    return response.data;
-}
+// 🔑 helper to get config with Authorization header
+const getAuthConfig = async () => {
+  const { getAccessTokenSilently } = useAuth0();
+  const token = await getAccessTokenSilently({
+    authorizationParams: {
+      audience: import.meta.env.VITE_AUTH0_AUDIENCE,
+    },
+  });
+  return {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+};
+
+export const signUp = async (signupData) => {
+  const config = await getAuthConfig();
+  const response = await axiosInstance.post("/auth/signup", signupData, config);
+  return response.data;
+};
+
+export const login = async (loginData) => {
+  const config = await getAuthConfig();
+  const response = await axiosInstance.post("/auth/login", loginData, config);
+  return response.data;
+};
+
+export const logout = async () => {
+  const config = await getAuthConfig();
+  const response = await axiosInstance.post("/auth/logout", {}, config);
+  return response.data;
+};
 
 export const getAuthUser = async () => {
-    try {
-      const res = await axiosInstance.get("/auth/me");
-      return res.data ;
-    } catch (error) {
-      return null ;
-    }
-}
+  try {
+    const config = await getAuthConfig();
+    const res = await axiosInstance.get("/auth/me", config);
+    return res.data;
+  } catch (error) {
+    return null;
+  }
+};
 
 export const completeOnboarding = async (userData) => {
-  const response = await axiosInstance.post("/auth/onboarding", userData);
+  const config = await getAuthConfig();
+  const response = await axiosInstance.post("/auth/onboarding", userData, config);
   return response.data;
-}
+};
 
 export const getFriends = async () => {
-  const response = await axiosInstance.get("/users/friends");
+  const config = await getAuthConfig();
+  const response = await axiosInstance.get("/users/friends", config);
   return response.data;
-}
+};
 
 export const getRecommendedUsers = async () => {
-  const response = await axiosInstance.get("/users") ;
+  const config = await getAuthConfig();
+  const response = await axiosInstance.get("/users", config);
   return response.data;
-}
+};
 
 export const getOutgoingRequests = async () => {
-  const response = await axiosInstance.get("/users/outgoing-requests") ;
+  const config = await getAuthConfig();
+  const response = await axiosInstance.get("/users/outgoing-requests", config);
   return response.data;
-}
+};
 
 export const sendFriendRequest = async (userId) => {
   console.log(userId);
-  const response = await axiosInstance.post(`/users/friend-request/:${userId}`);
+  const config = await getAuthConfig();
+  const response = await axiosInstance.post(`/users/friend-request/${userId}`, {}, config);
   return response.data;
-}
+};
 
 export const getFriendRequests = async () => {
-  const response = await axiosInstance.get("/users/friend-requests") ;
+  const config = await getAuthConfig();
+  const response = await axiosInstance.get("/users/friend-requests", config);
   return response.data;
-}
+};
 
 export const acceptFriendRequests = async (requestId) => {
-  const response = await axiosInstance.put(`/users/friend-request/:${requestId}`);
+  const config = await getAuthConfig();
+  const response = await axiosInstance.put(`/users/friend-request/${requestId}`, {}, config);
   return response.data;
-}
+};
 
 export const getStreamToken = async () => {
-  const response = await axiosInstance.get("/chats/token") ;
+  const config = await getAuthConfig();
+  const response = await axiosInstance.get("/chats/token", config);
   return response.data;
-}
+};

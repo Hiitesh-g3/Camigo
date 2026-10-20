@@ -4,10 +4,13 @@ import { BellIcon, Eclipse, LogOutIcon, ShipWheelIcon } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { logout } from "../lib/api";
 import ThemeSelector from "./ThemeSelector";
+import { useAuth0 } from "@auth0/auth0-react";
 // import useLogout from "../hooks/useLogout";
 
 const Navbar = () => {
-  const { authUser } = useAuthUser();
+
+  const { user, logout, isAuthenticated } = useAuth0();
+  const { authUser } = user ;
   const location = useLocation();
   const isChatPage = location.pathname?.startsWith("/chat");
 
@@ -49,12 +52,12 @@ const Navbar = () => {
 
           <div className="avatar">
             <div className="w-9 rounded-full">
-              <img src={authUser?.profilePicture} alt="User Avatar" rel="noreferrer" />
+              <img src={authUser?.picture} alt="User Avatar" rel="noreferrer" />
             </div>
           </div>
 
           {/* Logout button */}
-          <button className="btn btn-ghost btn-circle" onClick={logoutMutation}>
+          <button className="btn btn-ghost btn-circle" onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}>
             <LogOutIcon className="h-6 w-6 text-base-content opacity-70" />
           </button>
         </div>

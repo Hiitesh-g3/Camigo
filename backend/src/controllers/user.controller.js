@@ -3,6 +3,8 @@ const User = require("../../models/User");
 
 async function getRecommendedUsers(req, res) {
   try {
+
+    console.log(req.oidc.user);
     const currentUserId = req.user._id;
 
     // Fetch full user (with friends field)

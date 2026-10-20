@@ -4,8 +4,17 @@ import { Link } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { axiosInstance } from "../lib/axios";
 import { signUp } from "../lib/api";
+import { useAuth0 } from "@auth0/auth0-react";
 
 const SignupPage = () => {
+  const {
+    isLoading, // Loading state, the SDK needs to reach Auth0 on load
+    isAuthenticated,
+    loginWithRedirect: login, // Starts the login flow
+    logout: auth0Logout, // Starts the logout flow
+    user, // User profile
+  } = useAuth0();
+
   const [signupData, setSignupData] = useState({
     fullName: "",
     email: "",
@@ -14,11 +23,14 @@ const SignupPage = () => {
 
   const queryClient = useQueryClient();
 
-  const {mutate : signupMutation , isPending , error} = useMutation({
+  const {
+    mutate: signupMutation,
+    isPending,
+    error,
+  } = useMutation({
     mutationFn: signUp,
 
-    onSuccess : () => queryClient.invalidateQueries({ queryKey : ["authUser"]})
-    
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["authUser"] }),
   });
 
   const handleSignup = (e) => {
@@ -45,7 +57,6 @@ const SignupPage = () => {
               <span>{error.response.data.message}</span>
             </div>
           )}
-
 
           <div className="w-full">
             <form onSubmit={handleSignup}>
@@ -150,6 +161,20 @@ const SignupPage = () => {
                   )}
                 </button>
 
+                <button
+        onClick={() =>
+          loginWithRedirect({
+            authorizationParams: {
+              audience: import.meta.env.VITE_AUTH0_AUDIENCE, // important
+              redirect_uri: window.location.origin + "/home",
+            },
+          })
+        }
+        className="btn btn-primary w-full"
+      >
+        Signup with google
+      </button>
+
                 <div className="text-center mt-4">
                   <p className="text-sm">
                     Already have an account?{" "}
@@ -169,7 +194,11 @@ const SignupPage = () => {
           <div className="max-w-md p-8">
             {/* Illustration */}
             <div className="relative aspect-square max-w-sm mx-auto">
-              <img src="/v.png" alt="Language connection illustration" className="w-full h-full" />
+              <img
+                src="/v.png"
+                alt="Language connection illustration"
+                className="w-full h-full"
+              />
             </div>
 
             <div className="text-center space-y-3 mt-6">

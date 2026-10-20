@@ -4,12 +4,22 @@ import { Link } from "react-router";
 // import useLogin from "../hooks/useLogin";
 import { login } from "../lib/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth0 } from "@auth0/auth0-react";
 
 const LoginPage = () => {
+
+
   const [loginData, setLoginData] = useState({
     email: "",
     password: "",
   });
+
+  const {
+    user, 
+    loginWithRedirect// User profile
+  } = useAuth0();
+
+  console.log(user);
 
   // This is how we did it at first, without using our custom hook
   const queryClient = useQueryClient();
@@ -73,7 +83,9 @@ const LoginPage = () => {
                       placeholder="hello@example.com"
                       className="input input-bordered w-full"
                       value={loginData.email}
-                      onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+                      onChange={(e) =>
+                        setLoginData({ ...loginData, email: e.target.value })
+                      }
                       required
                     />
                   </div>
@@ -87,12 +99,18 @@ const LoginPage = () => {
                       placeholder="••••••••"
                       className="input input-bordered w-full"
                       value={loginData.password}
-                      onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+                      onChange={(e) =>
+                        setLoginData({ ...loginData, password: e.target.value })
+                      }
                       required
                     />
                   </div>
 
-                  <button type="submit" className="btn btn-primary w-full" disabled={isPending}>
+                  <button
+                    type="submit"
+                    className="btn btn-primary w-full"
+                    disabled={isPending}
+                  >
                     {isPending ? (
                       <>
                         <span className="loading loading-spinner loading-xs"></span>
@@ -103,10 +121,29 @@ const LoginPage = () => {
                     )}
                   </button>
 
+                  <button
+        onClick={() =>
+          loginWithRedirect({
+            authorizationParams: {
+              audience: import.meta.env.VITE_AUTH0_AUDIENCE, // important
+              redirect_uri: window.location.origin + "/home",
+            },
+          })
+        }
+        className="btn btn-primary w-full"
+      >
+        Log In with google
+      </button>
+
+                  {/* <button type="submit" className="btn btn-primary w-full">Login with google</button> */}
+
                   <div className="text-center mt-4">
                     <p className="text-sm">
                       Don't have an account?{" "}
-                      <Link to="/signup" className="text-primary hover:underline">
+                      <Link
+                        to="/signup"
+                        className="text-primary hover:underline"
+                      >
                         Create one
                       </Link>
                     </p>
@@ -122,13 +159,20 @@ const LoginPage = () => {
           <div className="max-w-md p-8">
             {/* Illustration */}
             <div className="relative aspect-square max-w-sm mx-auto">
-              <img src="/v.png" alt="Language connection illustration" className="w-full h-full" />
+              <img
+                src="/v.png"
+                alt="Language connection illustration"
+                className="w-full h-full"
+              />
             </div>
 
             <div className="text-center space-y-3 mt-6">
-              <h2 className="text-xl font-semibold">Connect with language partners worldwide</h2>
+              <h2 className="text-xl font-semibold">
+                Connect with language partners worldwide
+              </h2>
               <p className="opacity-70">
-                Practice conversations, make friends, and improve your language skills together
+                Practice conversations, make friends, and improve your language
+                skills together
               </p>
             </div>
           </div>
